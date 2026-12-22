@@ -191,3 +191,6 @@ main[data-extended]:is(.story,.message,.reflection,.intro,.final) section{top:0;
 @media(max-height:700px){.road #shade{background:linear-gradient(#06102388,transparent 30%,transparent 65%,#04112be8 78%,#030d21 95%)}}
 [data-journey].bless,.road{background:#030d21}
 [data-journey].bless #shade{background:linear-gradient(#04122b 6%,#04122b88 17%,#04122be8 60%,transparent 90%)}
+html,body{overflow:clip}
+main{overflow:clip}
+[data-journey].final .signature{font-size:clamp(20px,min(6.7vw,3.7vh),40px)}
