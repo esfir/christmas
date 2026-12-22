@@ -31,6 +31,22 @@ const p=(s:string,d=0)=>'<p style="animation-delay:'+d+'s">'+s+'</p>'
 const hint=(s=t.next)=>'<button class="hint">'+s+'</button>'
 const quote=(s:string,r:string)=>p(s)+'<small>'+r+'</small>'+hint(t.more)
 if(t.extra)root.dataset.extended="true"
+
+const lamps=[[22,76,15,14],[73,76,15,14],[29,68,8,7],[63,68,8,7],[35,64,6,5],[57.5,64,6,5]]
+let roadStart=0
+function prepareRoad(){
+ if(!t.road||document.querySelector('#road'))return
+ const road=document.createElement('div')
+ road.id='road'
+ for(const [x,y,w,h] of lamps){
+ const shadow=document.createElement('i')
+ shadow.style.maskImage='radial-gradient(ellipse '+w+'% '+h+'% at '+x+'% '+y+'%,black 42%,transparent)'
+ road.append(shadow)
+ }
+ world.append(road)
+}
+const again='<div id="again"><button>'+t.read+'</button><button>'+t.restart+'</button></div>'
+if(t.road)root.dataset.journey='true'
 const screens={
  load:'<h2>'+t.for+'</h2>'+p(t.warm),
  intro:'<h1>'+t.intro+'</h1>'+p(t.gift)+hint(t.touch),
@@ -41,8 +57,10 @@ const screens={
  matt:quote(t.matt,t.mref),
  envelope:'<div class="paper" id="mail"><strong class="paper"></strong><i></i><b></b><em></em><img src="./fir.webp" class="fir"><span>'+t.to+'<small>'+t.love+'</small></span><button aria-label="'+t.open+'"></button></div><br>'+hint(t.open),
  letter:'<article class="paper" tabindex="0"><img class="fir" src="./fir.webp">'+t.letter.map(s=>p(s)).join('')+'<button><img src="./star.svg" alt="">'+t.wish+'</button></article>',
- bless:t.bless.map((s,i)=>p(s,i*1.6)).join('')+'<small style="animation-delay:3.7s">'+t.ref+'</small>'+hint(),
- final:'<h1>'+t.final+'</h1>'+p(t.home)+(t.extra?p(t.extra,3):'')+'<div class="signature">'+t.signature+'</div><div id="again"><button>'+t.read+'</button><button>'+t.restart+'</button></div>'
+ bless:t.bless.map((s,i)=>p(s,i*1.6)).join('')+'<small style="animation-delay:'+(t.road?5.8:3.7)+'s">'+t.ref+'</small>'+hint(),
+ final:'<h1>'+t.final+'</h1>'+p(t.home)+(t.extra?p(t.extra,3):'')+'<div class="signature">'+t.signature+'</div>'+(t.road?hint(t.more):again),
+ prayer:p(t.prayer)+hint(t.more),
+ road:p(t.road,6.6)+'<h2 style="animation-delay:10s">'+t.welcome+'</h2>'+p(t.embrace,11.5)+again
 }
 function show(name:string){
  scene=name;root.className=name;section.className=''
@@ -51,6 +69,22 @@ function show(name:string){
  ready=clock+(reduced?150:name==='reflection'?3600:name==='bless'?4200:700)
  if(['bless','reflection'].includes(name))section.lastElementChild!.setAttribute('style','animation-delay:'+(name==='bless'?4:3.2)+'s')
  spots.forEach(b=>b.hidden=name!=='lights')
+ if(name==='bless'&&t.road){
+ prepareRoad()
+ section.lastElementChild!.setAttribute('style','animation-delay:6.2s')
+ if(!reduced)ready=clock+6600
+ }
+ if(name==='road'){
+ music.volume(true);roadStart=clock
+ if(!reduced&&!returning)ready=clock+12000
+ const road=$('#road')
+ if(!returning){
+ Array.from(road.children).forEach((lamp,i)=>after(reduced?0:1600+i*670,()=>{
+ lamp.classList.add('kindled')
+ if(scene==='road'&&!reduced)music.chime([67,71,74,76,79,83][i])
+ }))
+ }else root.classList.add('revisit')
+ }
  if(name==='cascade')cascade()
  if(name==='letter'){music.volume(true);$('article').focus({preventScroll:true})}
  if(name==='final')music.volume()
@@ -98,9 +132,11 @@ root.onclick=e=>{
  if(!target||opened)return
  opened=true;ready=Infinity;music.rustle();$('#mail').classList.add('open');$('.hint').style.visibility='hidden'
  after(reduced?100:c.open,()=>show('letter'));break
- case 'letter':if(target){music.chime(79);music.volume();burst(50,55,110,true);go(returning?'final':'bless',1100)}break
- case 'bless':go('final');break
- case 'final':if(target){if(target===$('#again button')){returning=true;go('letter')}else location.reload()}
+ case 'letter':if(target){music.chime(79);music.volume();burst(50,55,110,true);go(returning?(t.road?'road':'final'):'bless',1100)}break
+ case 'bless':go(t.prayer?'prayer':'final');break
+ case 'prayer':go('final');break
+ case 'final':if(t.road){go('road');break}
+ case 'road':if(target){if(target===$('#again button')){returning=true;go('letter')}else location.reload()}
  }
 }
 show('load')
@@ -127,12 +163,16 @@ function glow(x:number,y:number,r:number,a:number,color='255,185,69'){
 }
 function frame(now:number){
  requestAnimationFrame(frame)
- let dt=Math.min(220,now-last);last=now;if(document.hidden)return
+ let dt=Math.min(220,now-last);last=now;if(document.hidden||!w||!h)return
  clock+=dt;const due=jobs.filter(j=>j.at<=clock);jobs=jobs.filter(j=>j.at>clock);due.forEach(j=>j.fn())
  g.clearRect(0,0,w,h)
  const b=world.getBoundingClientRect(),X=x=>b.left+x*b.width/100,Y=y=>b.top+y*b.height/100,s=reduced?0:clock/1000
  for(let i=0;i<42;i++)glow((i*177.37)%w,(i*93.9)%(h*.32),1.9,.55+.42*Math.sin(s*1.5+i),'255,244,204')
- for(const i of lit){
+ if(scene==='road'){
+ const r=$('#road').getBoundingClientRect(),rx=x=>r.left+r.width*x/100,ry=y=>r.top+r.height*y/100
+ for(let k=0;k<11;k++){const q=(s/7+k/11)%1;glow(rx(69+q*7+Math.sin(q*7)*1.3),ry(29-q*11),r.width*(.013+.063*q),.12*(1-q),'227,235,255')}
+ lamps.forEach(([x,y],i)=>{if(reduced||returning||clock-roadStart>1600+670*i)glow(rx(x),ry(y-.7),r.width*.067,.3+.06*Math.sin(s*2+i))})
+ }else for(const i of lit){
  let [x,y]=c.points[i];glow(X(x),Y(y),b.width*.15,.22+.06*Math.sin(s*2+i))
  glow(X(x),Y(i===0?82:75),b.width*.14,.25)
  if(i===1)for(let k=0;k<8;k++){let q=(s/6+k/8)%1;glow(X(89+q*7+Math.sin(q*7)*2),Y(48-q*12),b.width*(.02+.06*q),.13*(1-q),'225,231,236')}
