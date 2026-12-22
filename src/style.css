@@ -122,3 +122,33 @@ article button img{width:53px;display:block;margin:auto;filter:drop-shadow(0 1px
 .intro #world>img:nth-child(1){transform:translateY(1.6%) scaleY(1.06)}
 .intro #world>img:nth-child(2){transform:translateY(1.6%) scaleY(1.055)}
 .intro #world>img:nth-child(3){transform:translateY(1.6%) scaleY(1.052)}
+
+/* Longer family dedications */
+[data-extended].load h2{font-size:clamp(26px,6.7vw,46px)}
+[data-extended].load section{top:48%}
+[data-extended].intro section{top:21%;height:43%}
+[data-extended].intro h1{font-size:clamp(33px,min(11vw,5.9vh),64px)}
+[data-extended].intro p{font-size:clamp(18px,min(5.2vw,2.7vh),27px);margin:.7em auto .4em}
+[data-extended]:is(.story,.message,.reflection) section{top:16%;height:38%;padding-inline:5%}
+[data-extended]:is(.story,.message,.reflection) p{font-size:clamp(18px,min(5.3vw,2.8vh),28px);margin:.35em auto}
+[data-extended].message h2{font-size:clamp(27px,min(7.5vw,4.4vh),44px)}
+[data-extended] #mail span{font-size:clamp(21px,6.3vw,37px)}
+[data-extended].final section{top:18%;height:29%;padding:0 3%}
+[data-extended].final h1{font-size:min(8vw,4.7vh,54px)}
+[data-extended].final p{font-size:clamp(18px,min(5.2vw,2.6vh),29px);margin:.45em auto 0}
+[data-extended].final p+p{color:var(--gold);font-style:italic}
+[data-extended] .signature{position:fixed;bottom:calc(112px + env(safe-area-inset-bottom));white-space:pre-line;line-height:1;animation-delay:4s}
+[data-extended].final #shade{background:linear-gradient(#04122b44,#03143499 42%,transparent 55%,#03112a11 66%,#020b20e0 84%,#020b20)}
+@media(max-height:740px) and (orientation:portrait){
+[data-extended]:is(.message,.story,.reflection) section{height:54%;top:13%}
+[data-extended]:is(.message,.story,.reflection) #shade{background:linear-gradient(#020a1e77,#02112df2 55%,transparent 80%)}
+[data-extended]:is(.message,.story,.reflection) #star{top:7%;width:48px}
+[data-extended].intro section{height:51%;top:20%}
+[data-extended].intro #shade{background:linear-gradient(#020a1f 6%,#04112d77 22%,#01102abb 59%,transparent 76%)}
+[data-extended].final section{top:18%;height:31%}
+[data-extended] .signature{bottom:calc(99px + env(safe-area-inset-bottom));font-size:21px}
+}
+@media(max-height:490px) and (orientation:landscape){
+main[data-extended]:is(.story,.message,.reflection,.intro,.final) section{top:0;height:100%;overflow:auto;justify-content:safe center}
+[data-extended] .signature{position:static}
+}

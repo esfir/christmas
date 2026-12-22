@@ -30,17 +30,19 @@ function paint(i:number){layers[i].classList.add('on')}
 const p=(s:string,d=0)=>'<p style="animation-delay:'+d+'s">'+s+'</p>'
 const hint=(s=t.next)=>'<button class="hint">'+s+'</button>'
 const quote=(s:string,r:string)=>p(s)+'<small>'+r+'</small>'+hint(t.more)
+if(t.extra)root.dataset.extended="true"
 const screens={
  load:'<h2>'+t.for+'</h2>'+p(t.warm),
  intro:'<h1>'+t.intro+'</h1>'+p(t.gift)+hint(t.touch),
  john:quote(t.john,t.jref),story:p(t.story[0])+p(t.story[1],.55)+hint(t.more),
  lights:p(t.thanks)+'<small>'+t.light+'</small>',
  cascade:'',reflection:p(t.shine)+p(t.heart,2.8)+hint(t.more),
+ gratitude:p(t.gratitude)+hint(t.more),
  matt:quote(t.matt,t.mref),
  envelope:'<div class="paper" id="mail"><strong class="paper"></strong><i></i><b></b><em></em><img src="./fir.webp" class="fir"><span>'+t.to+'<small>'+t.love+'</small></span><button aria-label="'+t.open+'"></button></div><br>'+hint(t.open),
  letter:'<article class="paper" tabindex="0"><img class="fir" src="./fir.webp">'+t.letter.map(s=>p(s)).join('')+'<button><img src="./star.svg" alt="">'+t.wish+'</button></article>',
  bless:t.bless.map((s,i)=>p(s,i*1.6)).join('')+'<small style="animation-delay:3.7s">'+t.ref+'</small>'+hint(),
- final:'<h1>'+t.final+'</h1>'+p(t.home)+'<div class="signature">'+t.signature+'</div><div id="again"><button>'+t.read+'</button><button>'+t.restart+'</button></div>'
+ final:'<h1>'+t.final+'</h1>'+p(t.home)+(t.extra?p(t.extra,3):'')+'<div class="signature">'+t.signature+'</div><div id="again"><button>'+t.read+'</button><button>'+t.restart+'</button></div>'
 }
 function show(name:string){
  scene=name;root.className=name;section.className=''
@@ -89,7 +91,8 @@ root.onclick=e=>{
  case 'story':go('lights');break
  case 'lights':if(target&&spots.includes(target))light(spots.indexOf(target));break
  case 'message':world.style.transform='';go(lit.size===3?'cascade':'lights');break
- case 'reflection':go('matt');break
+ case 'reflection':go(t.gratitude?'gratitude':'matt');break
+ case 'gratitude':go('matt');break
  case 'matt':go('envelope');break
  case 'envelope':
  if(!target||opened)return
