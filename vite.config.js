@@ -4,6 +4,8 @@ const read=name=>JSON.parse(fs.readFileSync('cards/'+name+'.json','utf8'))
 function page(html,name){
  const c=read(name)
  const esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
+ if(c.ogTitle)html=html.replace('property="og:title" content="__TITLE__"',()=> 'property="og:title" content="'+esc(c.ogTitle)+'"')
+ if(c.ogDescription)html=html.replace('property="og:description" content="__DESCRIPTION__"',()=> 'property="og:description" content="'+esc(c.ogDescription)+'"')
  return html.replaceAll('__TITLE__',()=>esc(c.pageTitle))
  .replaceAll('__DESCRIPTION__',()=>esc(c.description))
  .replace('__PREVIEW__',()=>base+esc(c.preview))
